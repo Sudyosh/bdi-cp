@@ -1,0 +1,27 @@
+spring:
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: false
+        properties:
+            hibernate:
+                format_sql: false
+
+logging:
+    level:
+        root: INFO
+        org:
+            springframework:
+                web: DEBUG
+                data:
+                    jpa: INFO
+            hibernate:
+                tool:
+                    hbm2ddl: WARN
+                orm:
+                    connections: WARN
+                SQL: WARN
+                type:
+                    descriptor:
+                        sql:
+                            BasicBinder: WARN

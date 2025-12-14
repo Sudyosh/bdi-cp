@@ -1,0 +1,28 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="header" language="java" columnCount="1" pageWidth="595" pageHeight="842" orientation="Landscape" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="e69635b0-03f9-4d15-96eb-d79fc4b81bf2">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<parameter name="esarabunDate" class="java.lang.String"/>
+	<parameter name="esarabun" class="java.lang.String"/>
+	<query language="sql"><![CDATA[]]></query>
+	<background splitType="Stretch"/>
+	<detail>
+		<band height="56" splitType="Stretch">
+			<element kind="textField" uuid="4664cc36-3e0b-4de4-92ff-af1acce1a05b" positionType="Float" stretchType="NoStretch" x="0" y="0" width="454" height="28" fontName="TH SarabunPSK" fontSize="16.0" blankWhenNull="true">
+				<paragraph lineSpacing="1_1_2" lineSpacingSize="1.0"/>
+				<expression><![CDATA["ที่ " +  $P{esarabun}]]></expression>
+			</element>
+			<element kind="textField" uuid="d46b9252-55c1-4949-9fb0-7d477657fe62" positionType="Float" stretchType="NoStretch" x="170" y="28" width="230" height="28" fontName="TH SarabunPSK" fontSize="16.0" blankWhenNull="true">
+				<paragraph lineSpacing="1_1_2" lineSpacingSize="1.0"/>
+				<expression><![CDATA[$P{esarabunDate}]]></expression>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

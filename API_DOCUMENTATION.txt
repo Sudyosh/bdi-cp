@@ -1,0 +1,1034 @@
+================================================================================
+                        BDI FUND PLATFORM - API DOCUMENTATION
+================================================================================
+Base URL: /api/v1
+================================================================================
+
+################################################################################
+#                           ADMIN - PROJECTS                                   #
+#                      จัดการโครงการทุน (/api/v1/projects)                      #
+################################################################################
+
+--------------------------------------------------------------------------------
+1. สร้างโครงการใหม่
+--------------------------------------------------------------------------------
+POST /api/v1/projects
+
+Description: สร้างโครงการทุนใหม่
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+
+Request Body:
+{
+  "projectTypeId": Integer (required),
+  "organizationCode": String (required) - รหัสองค์กร,
+  "fiscalYear": Integer (required) - ปีงบประมาณ,
+  "projectFullName": String (required, max 255) - ชื่อโครงการเต็ม,
+  "projectShortName": String (required, max 100) - ชื่อย่อโครงการ,
+  "description": String (max 2000) - รายละเอียดโครงการ,
+  "startDate": DateTime (required) - วันที่เริ่มต้น,
+  "endDate": DateTime (required) - วันที่สิ้นสุด,
+  "totalQuota": Integer - จำนวนโควต้าทั้งหมด,
+  "budget": Decimal (required, >= 0) - งบประมาณ,
+  "status": String (required) - สถานะโครงการ,
+  "scheduledPublishAt": DateTime - กำหนดเผยแพร่,
+  "coverImageFileId": Long - รหัสไฟล์ภาพปก,
+  "projectDocuments": Array - เอกสารโครงการ,
+  "paymentDueNotificationSchedule": Object (required) - แจ้งเตือนวันเบิกจ่าย,
+  "contractNotificationSchedule": Object (required) - แจ้งเตือนวันหมดสัญญา,
+  "projectSupportFund": Object (required) - ข้อมูลการสนับสนุนทุน,
+  "projectProgressReport": Object (required) - รายงานความก้าวหน้า,
+  "projectClosureApproval": Object (required) - การอนุมัติปิดโครงการ,
+  "projectMapExpenseCategories": Array (required) - หมวดจ่าย,
+  "projectManagers": Array - ผู้จัดการโครงการ,
+  "workingCommittee": Array - คณะทำงาน,
+  "reviewCommittee": Array - คณะอนุกรรมการตรวจสอบ,
+  "directorOfDepartments": Array - ผอ. ฝ่าย,
+  "registrationModes": Array - รูปแบบการเข้ารับสมัคร,
+  "dynamicFields": Array - ฟิลด์ไดนามิก
+}
+
+Response: ProjectResponse
+
+--------------------------------------------------------------------------------
+2. รายการโครงการทั้งหมด
+--------------------------------------------------------------------------------
+GET /api/v1/projects
+
+Description: ค้นหาและแสดงรายการโครงการแบบแบ่งหน้า
+
+Authorization:
+  - ADMINISTRATOR, UM_PROJECT_MANAGER, UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM, UM_DIRECTOR_OF_BDI, UM_WORKING_GROUP, UM_SUBCOMMITEE
+
+Query Parameters:
+  - projectName: String (optional) - ชื่อโครงการ
+  - status: String (optional) - สถานะโครงการ
+  - page: Integer (default: 0)
+  - size: Integer (default: 20)
+  - sort: String (default: createdAt,desc)
+
+Response: Page<ProjectResponse>
+
+--------------------------------------------------------------------------------
+3. ดูรายละเอียดโครงการ
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+
+Response: ProjectResponse
+
+--------------------------------------------------------------------------------
+4. แก้ไขโครงการ
+--------------------------------------------------------------------------------
+PUT /api/v1/projects/{projectId}
+
+Authorization: ADMINISTRATOR, UM_PROJECT_MANAGER, UM_PROJECT_ASSISTANT
+
+Request Body: Same as POST /api/v1/projects
+
+--------------------------------------------------------------------------------
+5. ลบโครงการ
+--------------------------------------------------------------------------------
+DELETE /api/v1/projects/{projectId}
+
+Authorization: ADMINISTRATOR, UM_PROJECT_MANAGER
+
+--------------------------------------------------------------------------------
+6. รายการรูปแบบการเข้ารับสมัครของโครงการทั้งหมด
+--------------------------------------------------------------------------------
+GET /api/v1/projects/registration-modes
+
+Response: List<ProjectRegistrationModeResponse>
+
+--------------------------------------------------------------------------------
+7. นับจำนวนโครงการตามสถานะ
+--------------------------------------------------------------------------------
+GET /api/v1/projects/status-counts
+
+Response: List<StatusCountResponse>
+
+--------------------------------------------------------------------------------
+8-10. Options Endpoints
+--------------------------------------------------------------------------------
+GET /api/v1/projects/options/expense-categories
+GET /api/v1/projects/options/permissions
+GET /api/v1/projects/options/organization-codes
+
+
+################################################################################
+#                          ADMIN - CONTRACT LIST                               #
+#                   จัดการรายการสัญญา (/api/v1/contractslist)                   #
+################################################################################
+
+--------------------------------------------------------------------------------
+1. รายการสัญญา (Contract List)
+--------------------------------------------------------------------------------
+GET /api/v1/contractslist
+
+Description: ดึงรายการสัญญาจากโครงการทุน พร้อมข้อมูล: ลำดับ, รหัสโครงการ,
+             ชื่อโครงการทุน, อัพเดตล่าสุดเมื่อ, สถานะสัญญา
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Query Parameters:
+  - projectName: String (optional) - ชื่อโครงการ (ค้นหาแบบ partial match)
+  - contractStatus: String (optional) - สถานะสัญญา
+      Values: PROCESSING, PENDING_REVIEW, PENDING_SIGNOFF, COMPLETED, CANCELLED
+  - page: Integer (default: 0)
+  - size: Integer (default: 10)
+  - sort: String (default: updatedAt,desc)
+
+Response: Page<ContractListResponse>
+{
+  "content": [
+    {
+      "rowNumber": Long,
+      "projectId": Integer,              // ⭐ รหัสโครงการ สำหรับใช้เรียก selection-list API
+      "projectCode": String,
+      "projectFullName": String,
+      "updatedAt": DateTime,
+      "contractStatus": { "en": String, "th": String }
+    }
+  ],
+  "totalElements": Long,
+  "totalPages": Integer,
+  "number": Integer,
+  "size": Integer
+}
+
+IDs ที่สำคัญ:
+  - projectId: ใช้เรียก API /api/v1/projects/{projectId}/selection-list
+
+--------------------------------------------------------------------------------
+2. นับจำนวนสัญญาตามสถานะ
+--------------------------------------------------------------------------------
+GET /api/v1/contractslist/status-counts
+
+Description: แสดงจำนวนสัญญาในแต่ละสถานะ
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Response:
+[
+  { "label": "ทั้งหมด", "value": "ALL", "count": 100 },
+  { "label": "กำลังดำเนินการ", "value": "PROCESSING", "count": 25 },
+  { "label": "รอตรวจสอบ", "value": "PENDING_REVIEW", "count": 20 },
+  { "label": "รอลงนาม", "value": "PENDING_SIGNOFF", "count": 15 },
+  { "label": "ทำสัญญาเสร็จสิ้น", "value": "COMPLETED", "count": 30 },
+  { "label": "ยกเลิก", "value": "CANCELLED", "count": 10 }
+]
+
+
+################################################################################
+#                         ADMIN - SELECTION LIST                               #
+#       จัดการรายชื่อผู้ผ่านคัดเลือก (/api/v1/projects/{projectId}/selection-list)
+################################################################################
+
+--------------------------------------------------------------------------------
+1. ดึงข้อมูลหน้ารายชื่อผู้ผ่านคัดเลือก
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/page-info
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ (ได้จาก Contract List API)
+
+Response: SelectedCandidatePageResponse
+{
+  "projectInfo": {
+    "projectId": Integer,           // ⭐ รหัสโครงการ
+    "projectCode": String,
+    "projectTypeName": String,
+    "registrationModes": Array<String>,
+    "projectFullName": String,
+    "projectShortName": String,
+    "status": { "en": String, "th": String }
+  },
+  "statusCounts": [
+    { "label": String, "value": String, "count": Long, "color": String }
+  ]
+}
+
+--------------------------------------------------------------------------------
+2. ดึงข้อมูลโครงการทุน
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/project-info
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+
+Response: ProjectInfoResponse
+{
+  "projectId": Integer,             // ⭐ รหัสโครงการ
+  "projectCode": String,
+  "projectTypeName": String,
+  "registrationModes": Array<String>,
+  "projectFullName": String,
+  "projectShortName": String,
+  "status": { "en": String, "th": String }
+}
+
+--------------------------------------------------------------------------------
+3. รายชื่อผู้ผ่านคัดเลือก
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+
+Query Parameters:
+  - keyword: String (optional) - ค้นหาชื่อบริษัท/ชื่อผู้ลงทะเบียน
+  - status: String (optional) - กรองตามสถานะ
+  - page: Integer (default: 0)
+  - size: Integer (default: 10)
+  - sort: String (default: updatedAt,desc)
+
+Response: Page<SelectedCandidateListResponse>
+{
+  "content": [
+    {
+      "rowNumber": Long,
+      "applicationId": Long,        // ⭐ รหัสใบสมัคร สำหรับดูรายละเอียด
+      "projectId": Integer,         // ⭐ รหัสโครงการ
+      "userId": Long,               // ⭐ รหัสผู้ใช้
+      "companyId": Long,            // ⭐ รหัสบริษัท
+      "applicationCode": String,
+      "projectName": String,
+      "registrantName": String,
+      "registrationMode": { "en": String, "th": String },
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "canReview": Boolean,
+      "updatedAt": DateTime
+    }
+  ],
+  "totalElements": Long,
+  "totalPages": Integer,
+  "number": Integer,
+  "size": Integer
+}
+
+IDs ที่สำคัญ:
+  - applicationId: ใช้เรียก API /{applicationId} (รายละเอียด), /{applicationId}/review (ตรวจสอบ)
+  - projectId: รหัสโครงการ
+  - userId: รหัสผู้ใช้ในระบบ
+  - companyId: รหัสบริษัท (กรณีนิติบุคคล)
+
+--------------------------------------------------------------------------------
+4. นับจำนวนผู้ผ่านคัดเลือกตามสถานะ
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/status-counts
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+
+Response: List<CandidateStatusCountResponse>
+[
+  { "label": "ทั้งหมด", "value": "ALL", "count": 20, "color": "#364B96" },
+  { "label": "รอตรวจสอบ", "value": "PENDING_REVIEW", "count": 12, "color": "#EC920E" },
+  { "label": "ผ่านการตรวจสอบ", "value": "PASSED_REVIEW", "count": 4, "color": "#364B96" },
+  { "label": "ทำสัญญาเสร็จสิ้น", "value": "CONTRACT_COMPLETED", "count": 4, "color": "#63BE00" },
+  { "label": "ส่งกลับแก้ไข", "value": "RETURNED_FOR_REVISION", "count": 4, "color": "#FF4A4B" },
+  { "label": "ยืนยันสละสิทธิ์", "value": "CONFIRM_WITHDRAWAL", "count": 4, "color": "#D9D9D9" },
+  { "label": "ขอสละสิทธิ์", "value": "REQUEST_WITHDRAWAL", "count": 4, "color": "#000000" },
+  { "label": "รอเอกสาร", "value": "PENDING_DOCUMENT", "count": 4, "color": "#A1A1A1" }
+]
+
+--------------------------------------------------------------------------------
+5. ดาวน์โหลดข้อมูลผู้ผ่านคัดเลือก
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/download
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+
+Response: List<SelectedCandidateListResponse>
+
+--------------------------------------------------------------------------------
+6. รายละเอียดผู้ผ่านคัดเลือก
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/{applicationId}
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร (ได้จาก selection-list API)
+
+Response: SelectionDetailResponse
+{
+  "applicationId": Long,            // ⭐ รหัสใบสมัคร
+  "projectId": Integer,             // ⭐ รหัสโครงการ
+  "userId": Long,                   // ⭐ รหัสผู้ใช้
+  "companyId": Long,                // ⭐ รหัสบริษัท
+  "applicationCode": String,
+  "registrationData": {
+    "granteeType": { "en": String, "th": String },
+    "projectNameTh": String,
+    "projectNameEn": String,
+    "operationArea": String,
+    "projectShortName": String,
+    "taxId": String,
+    "businessType": String,
+    "subBusinessType": String,
+    "techSector": { "en": String, "th": String },
+    "projectDescription": String
+  },
+  "documents": [
+    {
+      "documentId": Long,           // ⭐ รหัสเอกสาร
+      "rowNumber": Integer,
+      "documentName": String,
+      "submittedAt": DateTime,
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "projectManagerReviewer": String,
+      "projectManagerReviewedAt": DateTime,
+      "legalReviewer": String,
+      "legalReviewedAt": DateTime,
+      "fileId": Long,               // ⭐ รหัสไฟล์
+      "canAction": Boolean
+    }
+  ],
+  "contracts": [
+    {
+      "contractId": Long,           // ⭐ รหัสสัญญา
+      "rowNumber": Integer,
+      "contractName": String,
+      "submittedAt": DateTime,
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "projectManagerReviewer": String,
+      "projectManagerReviewedAt": DateTime,
+      "legalReviewer": String,
+      "legalReviewedAt": DateTime,
+      "directorReviewer": String,
+      "directorReviewedAt": DateTime,
+      "fileId": Long,               // ⭐ รหัสไฟล์
+      "canAction": Boolean
+    }
+  ]
+}
+
+IDs ที่สำคัญ:
+  - applicationId: รหัสใบสมัคร
+  - projectId: รหัสโครงการ
+  - userId: รหัสผู้ใช้
+  - companyId: รหัสบริษัท
+  - documentId: ใช้เรียก API ตรวจสอบเอกสาร
+  - contractId: ใช้เรียก API ตรวจสอบสัญญา
+  - fileId: ใช้เรียก API ดาวน์โหลดไฟล์
+
+--------------------------------------------------------------------------------
+7. หน้าตรวจสอบ (Review Page)
+--------------------------------------------------------------------------------
+GET /api/v1/projects/{projectId}/selection-list/{applicationId}/review
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+
+Query Parameters:
+  - documentType: String (default: FINANCIAL_PLAN)
+
+Response: ReviewPageResponse
+{
+  "installments": [
+    {
+      "installmentId": Long,        // ⭐ รหัสงวดงาน
+      "installmentNumber": Integer,
+      "percentage": Integer,
+      "deliverDate": String,
+      "maxSupportAmount": Decimal,
+      "categories": [
+        {
+          "categoryId": Long,       // ⭐ รหัสหมวดค่าใช้จ่าย
+          "categoryNumber": Integer,
+          "subCategories": [
+            {
+              "subCategoryId": Long,  // ⭐ รหัสหมวดค่าใช้จ่ายย่อย
+              "subCategoryCode": String,
+              "categoryName": String,
+              "supportPerCategoryPercent": Integer,
+              "maxSupportAmount": Decimal,
+              "bdiSupportPercent": Integer,
+              "requestedAmount": Decimal,
+              "totalRequestedAmount": Decimal
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "documentId": Long,           // ⭐ รหัสเอกสาร
+      "documentName": String,
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "isSelected": Boolean,
+      "documentType": String
+    }
+  ],
+  "financialPlanStatus": { "en": String, "th": String },
+  "financialPlanStatusColor": String
+}
+
+--------------------------------------------------------------------------------
+8. พิจารณาเอกสาร
+--------------------------------------------------------------------------------
+PUT /api/v1/projects/{projectId}/selection-list/{applicationId}/review/{documentType}
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - documentType: String (required) - ประเภทเอกสาร (FINANCIAL_PLAN, DOCUMENT_1, etc.)
+
+Request Body: ReviewDocumentRequest
+{
+  "action": String (required) - "APPROVED" หรือ "RETURNED_FOR_REVISION",
+  "comment": String (optional) - ความคิดเห็น
+}
+
+Response: ReviewDocumentResponse
+{
+  "success": Boolean,
+  "message": String,
+  "newStatus": { "en": String, "th": String },
+  "newStatusColor": String
+}
+
+--------------------------------------------------------------------------------
+9. ผ่านทุกกรณี (Approve All)
+--------------------------------------------------------------------------------
+POST /api/v1/projects/{projectId}/selection-list/{applicationId}/approve-all
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+
+Request Body: ApproveAllDocumentsRequest
+{
+  "reason": String (required) - เหตุผล,
+  "contractNumber": String (required) - เลขสัญญา,
+  "signedDate": LocalDate (required) - วันที่เซ็น,
+  "fileId": Long (required) - File ID ของไฟล์ข้อมูล
+}
+
+Response: ApproveAllDocumentsResponse
+{
+  "success": Boolean,
+  "message": String,
+  "updatedDocumentCount": Integer
+}
+
+--------------------------------------------------------------------------------
+10-12. Waiver Endpoints (สละสิทธิ์)
+--------------------------------------------------------------------------------
+
+10. รายการขอสละสิทธิ์
+GET /api/v1/projects/{projectId}/selection-list/{applicationId}/waivers
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+
+Response: List<WaiverListResponse>
+[
+  {
+    "waiverId": Long,               // ⭐ รหัสขอสละสิทธิ์
+    "rowNumber": Integer,
+    "documentName": String,
+    "submittedAt": DateTime,
+    "status": { "en": String, "th": String },
+    "statusColor": String,
+    "reviewerName": String,
+    "reviewedAt": DateTime,
+    "canAction": Boolean
+  }
+]
+
+11. รายละเอียดขอสละสิทธิ์
+GET /api/v1/projects/{projectId}/selection-list/{applicationId}/waivers/{waiverId}
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - waiverId: Long (required) - รหัสขอสละสิทธิ์
+
+Response: WaiverDetailResponse
+{
+  "waiverId": Long,                 // ⭐ รหัสขอสละสิทธิ์
+  "documentName": String,
+  "status": { "en": String, "th": String },
+  "statusColor": String,
+  "confirmWithdrawal": Boolean,
+  "reason": String,
+  "submittedAt": DateTime,
+  "reviewerName": String,
+  "reviewedAt": DateTime,
+  "canAction": Boolean
+}
+
+12. ตรวจสอบการขอสละสิทธิ์
+PUT /api/v1/projects/{projectId}/selection-list/{applicationId}/waivers/{waiverId}/review
+
+Path Parameters:
+  - projectId: Integer (required) - รหัสโครงการ
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - waiverId: Long (required) - รหัสขอสละสิทธิ์
+
+Request Body: WaiverReviewRequest
+{
+  "action": String (required) - "APPROVED" หรือ "REJECTED",
+  "comment": String (optional) - ความคิดเห็น
+}
+
+Response: WaiverReviewResponse
+{
+  "success": Boolean,
+  "message": String,
+  "newStatus": { "en": String, "th": String },
+  "newStatusColor": String
+}
+
+
+################################################################################
+#                       ADMIN - DISBURSEMENT LIST                              #
+#              จัดการเบิกเงินสนับสนุน (/api/v1/disbursements)                   #
+################################################################################
+
+--------------------------------------------------------------------------------
+1. รายการเบิกเงินสนับสนุน
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements
+
+Description: ค้นหาและแสดงรายการเบิกเงินสนับสนุนแบบแบ่งหน้า
+             สามารถค้นหาด้วยรหัสทุนหรือชื่อทุน และกรองด้วยสถานะได้
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Query Parameters:
+  - keyword: String (optional) - คำค้นหา (รหัสทุน หรือ ชื่อทุน)
+  - status: String (optional) - สถานะ
+      Values: PENDING_REVIEW, PENDING_EX, APPROVED, RETURNED_FOR_REVISION
+  - page: Integer (default: 0)
+  - size: Integer (default: 10)
+  - sort: String (default: updatedAt,desc)
+
+Response: Page<DisbursementListResponse>
+{
+  "content": [
+    {
+      "rowNumber": Long,
+      "applicationCode": String,
+      "projectName": String,
+      "installment": String,
+      "installmentNumber": Integer,
+      "amount": Decimal,
+      "requestDate": LocalDate,
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "canReview": Boolean,
+      "applicationId": Long,
+      "disbursementPlanId": Long,
+      "installmentId": Long,
+      "updatedAt": DateTime
+    }
+  ],
+  "totalElements": Long,
+  "totalPages": Integer,
+  "number": Integer,
+  "size": Integer
+}
+
+--------------------------------------------------------------------------------
+2. นับจำนวนการเบิกเงินตามสถานะ
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements/status-counts
+
+Description: แสดงจำนวนการเบิกเงินในแต่ละสถานะ
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Response:
+[
+  { "label": "ทั้งหมด", "value": "ALL", "count": 24, "color": "#364B96" },
+  { "label": "รอตรวจสอบ", "value": "PENDING_REVIEW", "count": 13, "color": "#EC920E" },
+  { "label": "รอหมายเลข EX", "value": "PENDING_EX", "count": 5, "color": "#364B96" },
+  { "label": "อนุมัติ", "value": "APPROVED", "count": 5, "color": "#63BE00" },
+  { "label": "ส่งกลับแก้ไข", "value": "RETURNED_FOR_REVISION", "count": 4, "color": "#FF4A4B" }
+]
+
+--------------------------------------------------------------------------------
+3. รายละเอียดการเบิกเงิน
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements/{applicationId}/installments/{installmentId}
+
+Description: ดึงรายละเอียดการเบิกเงินสำหรับตรวจสอบ
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Response: DisbursementReviewDetailResponse
+{
+  "disbursementPlanId": Long,
+  "installmentId": Long,
+  "applicationCode": String,
+  "projectName": String,
+  "installment": String,
+  "installmentNumber": Integer,
+  "requestedAmount": Decimal,
+  "requestDate": LocalDate,
+  "status": { "en": String, "th": String },
+  "statusColor": String,
+  "reviewerComment": String,
+  "reviewedAt": DateTime,
+  "reviewerName": String,
+  "canAction": Boolean
+}
+
+--------------------------------------------------------------------------------
+4. ตรวจสอบการเบิกเงิน
+--------------------------------------------------------------------------------
+PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/review
+
+Description: อัพเดทสถานะการตรวจสอบการเบิกเงิน
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Request Body:
+{
+  "action": String (required) - ผลการตรวจสอบ
+      Values: "APPROVED", "PENDING_EX", "RETURNED_FOR_REVISION",
+  "comment": String (optional) - ความคิดเห็น,
+  "exNumber": String (optional) - หมายเลข EX (กรณี action = PENDING_EX)
+}
+
+Response:
+{
+  "success": Boolean,
+  "message": String,
+  "newStatus": { "en": String, "th": String },
+  "newStatusColor": String
+}
+
+--------------------------------------------------------------------------------
+5. รายละเอียดการเบิกเงินแบบเต็ม (Full Detail)
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/detail
+
+Description: ดึงรายละเอียดการเบิกเงินพร้อมข้อมูลผู้ยื่นคำขอ หมวดค่าใช้จ่าย
+             บัญชีธนาคาร และเอกสารประกอบ
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Response: DisbursementFullDetailResponse
+{
+  "applicationId": Long,
+  "disbursementPlanId": Long,
+  "installmentId": Long,
+  "applicationCode": String,
+  "projectName": String,
+  "installment": String,
+  "installmentNumber": Integer,
+  "requestedAmount": Decimal,
+  "requestDate": LocalDate,
+  "status": { "en": String, "th": String },
+  "statusColor": String,
+  "applicantInfo": {
+    "userId": Long,
+    "displayName": String,
+    "companyId": Long,
+    "companyNameTh": String,
+    "companyNameEn": String,
+    "email": String,
+    "phoneNumber": String
+  },
+  "expenseCategories": [
+    {
+      "expenseCategoryId": Long,
+      "categoryName": String,
+      "subCategories": [
+        {
+          "subCategoryId": Long,
+          "itemName": String,
+          "amount": Decimal,
+          "remark": String
+        }
+      ],
+      "totalAmount": Decimal
+    }
+  ],
+  "bankAccountInfo": {
+    "bankAccountId": Long,
+    "bankName": String,
+    "branchName": String,
+    "accountNumber": String,
+    "accountName": String,
+    "accountType": String
+  },
+  "documents": [
+    {
+      "documentId": Long,
+      "documentType": String,
+      "fileName": String,
+      "fileUrl": String,
+      "fileSize": Long,
+      "reviewStatus": { "en": String, "th": String },
+      "reviewStatusColor": String,
+      "reviewComment": String,
+      "canReview": Boolean
+    }
+  ],
+  "reviewerComment": String,
+  "reviewedAt": DateTime,
+  "reviewerName": String,
+  "canAction": Boolean,
+  "updatedAt": DateTime
+}
+
+--------------------------------------------------------------------------------
+6. หน้าตรวจสอบการเบิกเงิน (Review Page)
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/review-page
+
+Description: ดึงข้อมูลสำหรับหน้าตรวจสอบการเบิกเงิน รวมประวัติการตรวจสอบ
+             และตัวเลือกการดำเนินการ
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Response: DisbursementReviewPageResponse
+{
+  "detail": DisbursementFullDetailResponse,
+  "reviewHistory": [
+    {
+      "historyId": Long,
+      "status": { "en": String, "th": String },
+      "statusColor": String,
+      "comment": String,
+      "actionBy": String,
+      "actionAt": DateTime
+    }
+  ],
+  "availableActions": [
+    {
+      "value": String,
+      "label": String,
+      "color": String,
+      "requireComment": Boolean
+    }
+  ]
+}
+
+Example availableActions:
+[
+  { "value": "APPROVED", "label": "อนุมัติ", "color": "#63BE00", "requireComment": false },
+  { "value": "PENDING_EX", "label": "รอหมายเลข EX", "color": "#364B96", "requireComment": false },
+  { "value": "RETURNED_FOR_REVISION", "label": "ส่งกลับแก้ไข", "color": "#FF4A4B", "requireComment": true }
+]
+
+--------------------------------------------------------------------------------
+7. ตรวจสอบเอกสารรายชิ้น
+--------------------------------------------------------------------------------
+PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/documents/{documentId}/review
+
+Description: ตรวจสอบและอัพเดทสถานะเอกสารแต่ละรายการ (อนุมัติ / ปฏิเสธ)
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+  - documentId: Long (required) - รหัสเอกสาร
+
+Request Body:
+{
+  "action": String (required) - ผลการตรวจสอบ
+      Values: "APPROVED", "REJECTED",
+  "comment": String (optional) - ความคิดเห็น
+}
+
+Response: DocumentReviewResponse
+{
+  "success": Boolean,
+  "message": String,
+  "documentId": Long,
+  "newStatus": { "en": String, "th": String },
+  "newStatusColor": String
+}
+
+--------------------------------------------------------------------------------
+8. บันทึกหมายเลข EX
+--------------------------------------------------------------------------------
+PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/ex-number
+
+Description: บันทึกหมายเลข EX และวันที่อนุมัติสำหรับการเบิกเงิน
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Request Body:
+{
+  "exNumber": String (required) - หมายเลข EX,
+  "approvalDate": LocalDate (optional) - วันที่อนุมัติ,
+  "comment": String (optional) - ความคิดเห็น
+}
+
+Response: ExNumberResponse
+{
+  "success": Boolean,
+  "message": String,
+  "exNumber": String,
+  "newStatus": { "en": String, "th": String },
+  "newStatusColor": String
+}
+
+--------------------------------------------------------------------------------
+9. ข้อมูลใบเสร็จ
+--------------------------------------------------------------------------------
+GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/receipt
+
+Description: ดึงข้อมูลใบเสร็จสำหรับการเบิกเงินที่อนุมัติแล้ว
+
+Authorization:
+  - ADMINISTRATOR
+  - UM_PROJECT_MANAGER
+  - UM_PROJECT_ASSISTANT
+  - UM_LEGAL_TEAM
+  - UM_DIRECTOR_OF_BDI
+  - UM_WORKING_GROUP
+  - UM_SUBCOMMITEE
+
+Path Parameters:
+  - applicationId: Long (required) - รหัสใบสมัคร
+  - installmentId: Long (required) - รหัส Installment
+
+Response: ReceiptInfoResponse
+{
+  "applicationId": Long,
+  "installmentId": Long,
+  "applicationCode": String,
+  "projectName": String,
+  "installment": String,
+  "installmentNumber": Integer,
+  "approvedAmount": Decimal,
+  "exNumber": String,
+  "approvalDate": LocalDate,
+  "bankAccountInfo": {
+    "bankAccountId": Long,
+    "bankName": String,
+    "branchName": String,
+    "accountNumber": String,
+    "accountName": String,
+    "accountType": String
+  },
+  "status": { "en": String, "th": String },
+  "statusColor": String,
+  "receiptUrl": String
+}
+
+--------------------------------------------------------------------------------
+                      DISBURSEMENT WORKFLOW DIAGRAM
+--------------------------------------------------------------------------------
+
+Flow การใช้งาน API เบิกเงินสนับสนุน:
+
+1. Admin เห็นรายการเบิกเงิน
+   └── GET /api/v1/disbursements
+              │
+              ▼
+2. คลิกดูรายละเอียด
+   └── GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/detail
+              │
+              ▼
+3. เข้าหน้าตรวจสอบ
+   └── GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/review-page
+              │
+              ▼
+4. ตรวจสอบเอกสารทีละชิ้น
+   └── PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/documents/{documentId}/review
+              │
+              ▼
+5a. อนุมัติ + ใส่หมายเลข EX
+    └── PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/ex-number
+              │
+              ▼
+5b. หรือ ส่งกลับแก้ไข
+    └── PUT /api/v1/disbursements/{applicationId}/installments/{installmentId}/review
+              │
+              ▼
+6. ดูใบเสร็จ (หลังอนุมัติ)
+   └── GET /api/v1/disbursements/{applicationId}/installments/{installmentId}/receipt
+
+
+################################################################################
+#                           STATUS DEFINITIONS                                 #
+################################################################################
+
+Project Status (สถานะโครงการ):
+  - DRAFT: ร่าง
+  - PUBLISHED: เผยแพร่
+  - CLOSED: ปิด
+  - CANCELLED: ยกเลิก
+
+Contract Status (สถานะสัญญา):
+  - PROCESSING: กำลังดำเนินการ
+  - PENDING_REVIEW: รอตรวจสอบ
+  - PENDING_SIGNOFF: รอลงนาม
+  - COMPLETED: ทำสัญญาเสร็จสิ้น
+  - CANCELLED: ยกเลิก
+
+Disbursement Status (สถานะเบิกเงิน):
+  - PENDING_REVIEW: รอตรวจสอบ (#EC920E)
+  - PENDING_EX: รอหมายเลข EX (#364B96)
+  - APPROVED: อนุมัติ (#63BE00)
+  - RETURNED_FOR_REVISION: ส่งกลับแก้ไข (#FF4A4B)
+
+Submit Document Status (สถานะเอกสาร):
+  - SUBMIT_DOCUMENT_PENDING_REVIEW: รอตรวจสอบ
+  - CONTRACT_PENDING_REVIEW: รอตรวจสอบสัญญา
+  - CONTRACT_PASSED_REVIEW: ผ่านการตรวจสอบ
+  - CONTRACT_COMPLETED: ทำสัญญาเสร็จสิ้น
+  - SUBMIT_DOCUMENT_RETURNED_FOR_REVISION: ส่งกลับแก้ไข
+  - CONTRACT_RETURNED_FOR_REVISION: ส่งกลับแก้ไขสัญญา
+  - SUBMIT_DOCUMENT_CONFIRM_WITHDRAWAL: ยืนยันสละสิทธิ์
+  - SUBMIT_DOCUMENT_WITHDRAWN: สละสิทธิ์แล้ว
+
+================================================================================
+                              END OF DOCUMENT
+================================================================================

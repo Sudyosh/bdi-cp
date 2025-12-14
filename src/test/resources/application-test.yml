@@ -1,0 +1,14 @@
+# Test Configuration สำหรับ File Cleanup Scheduler
+app:
+  file:
+    cleanup:
+      enabled: true
+      cron: "0 */1 * * * ?"  # ทุกนาที (สำหรับการทดสอบ)
+
+# Logging สำหรับการทดสอบ
+logging:
+  level:
+    th.or.bdi.fund.usecase.file.FileCleanupService: DEBUG
+    th.or.bdi.fund.adapter.out.scheduler.FileCleanupScheduler: DEBUG
+    th.or.bdi.fund.adapter.out.persistence.repository.FileUploadJobRepository: DEBUG
+    th.or.bdi.fund.adapter.in.web.TestController: DEBUG

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw spring-boot:run:*)",
+      "Bash(docker-compose:*)",
+      "Bash(./mvnw compile:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

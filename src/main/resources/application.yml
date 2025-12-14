@@ -1,0 +1,104 @@
+server:
+    port: 8081
+    forward-headers-strategy: framework
+    error:
+        include-message: always
+        include-binding-errors: always
+        include-stacktrace: on_param
+spring:
+    profiles:
+        active: ${MAVEN_PROFILE_ACTIVE:default}
+    servlet:
+        multipart:
+            enabled: true
+            max-file-size: 10MB
+            max-request-size: 10MB
+    datasource:
+        url: jdbc:${DB_SERVICE}://${DB_HOST}:${DB_PORT}/${DB_NAME}
+        username: ${DB_USER}
+        password: ${DB_PASS}
+    jpa:
+        hibernate:
+            ddl-auto: validate
+        show-sql: true
+        properties:
+            hibernate:
+                format_sql: true
+                
+# Swagger UI path
+springdoc:
+    swagger-ui:
+        path: /swagger-ui.html
+        operationsSorter: method
+        tagsSorter: alpha
+        doc-expansion: none
+        filter: true
+        display-request-duration: true
+        try-it-out-enabled: true
+        persist-authorization: true
+    # API docs path
+    api-docs:
+        path: /api-docs
+
+# Logging
+logging:
+    level:
+        root: INFO
+        org:
+            springframework:
+                web: DEBUG
+                data:
+                    jpa: DEBUG
+            hibernate:
+                tool:
+                    hbm2ddl: DEBUG
+                orm:
+                    connections: DEBUG
+                SQL: DEBUG
+                type:
+                    descriptor:
+                        sql:
+                            BasicBinder: TRACE
+
+jwt:
+    secret: ${JWT_SECRET}
+
+# Object Storage Configuration
+# ใช้ตัวแปรเดียวกันทั้ง MinIO และ S3 - เปลี่ยนแค่ storage.type
+storage:
+    type: ${OBJECT_STORAGE_TYPE:s3}  # minio | s3
+    
+    # Common configuration for both MinIO and S3
+    endpoint: ${OBJECT_STORAGE_ENDPOINT}          # MinIO URL หรือ S3 endpoint
+    region: ${OBJECT_STORAGE_REGION:ap-southeast-1}    # S3 region (ignored by MinIO)
+    bucket: ${OBJECT_STORAGE_BUCKET:bdi-fund-platform}
+    access-key: ${OBJECT_STORAGE_ACCESS_KEY}
+    secret-key: ${OBJECT_STORAGE_SECRET_KEY}
+
+# File Cleanup Configuration
+app:
+  file:
+    cleanup:
+      enabled: ${APP_FILE_CLEANUP_ENABLED:true}
+      cron: ${APP_FILE_CLEANUP_CRON:0 0 2 * * ?} # ทุกวันเวลา 2:00 น. (6 fields format)
+      
+      # การตั้งค่าการลบไฟล์
+      batch-size: 100      # จำนวนไฟล์ที่ลบในแต่ละครั้ง
+      max-retry: 3         # จำนวนครั้งสูงสุดในการ retry
+      
+      # การตั้งค่าการ log
+      log-level: INFO      # ระดับ log สำหรับ file cleanup
+
+# External API Configuration
+external:
+    dbd:
+        api:
+            base-url: ${EXTERNAL_API_BASE_URL:http://localhost:8080}
+            consumer-key: ${EXTERNAL_API_CONSUMER_KEY}
+            consumer-secret: ${EXTERNAL_API_CONSUMER_SECRET}
+            agent-id: ${EXTERNAL_API_AGENT_ID}
+            auth:
+                endpoint: ${EXTERNAL_API_AUTH_ENDPOINT:/ws/auth/validate}
+                token-cache-ttl: ${EXTERNAL_API_TOKEN_CACHE_TTL:3600} # TTL in seconds (default 1 hour)
+            profile:
+                endpoint: ${EXTERNAL_API_PROFILE_ENDPOINT:/ws/dbd/juristic/v7/general/profile}

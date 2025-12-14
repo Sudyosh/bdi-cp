@@ -1,0 +1,21 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="footer" language="java" columnCount="1" pageWidth="595" pageHeight="842" columnWidth="595" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b5e88bdf-cbf6-435e-995c-0c045d73ebf7">
+	<parameter name="Name" class="java.lang.String"/>
+	<parameter name="Tel" class="java.lang.String"/>
+	<parameter name="Email" class="java.lang.String"/>
+	<parameter name="Department" class="java.lang.String"/>
+	<query language="sql"><![CDATA[]]></query>
+	<background splitType="Stretch"/>
+	<detail>
+		<band height="130">
+			<element kind="textField" uuid="8302831d-b32e-4c6d-a301-bf0277715e36" positionType="Float" x="0" y="0" width="220" height="130" fontName="TH SarabunPSK" fontSize="14.0" textAdjust="StretchHeight" hTextAlign="Left">
+				<paragraph lineSpacing="Fixed" lineSpacingSize="16.0" spacingBefore="52"/>
+				<expression><![CDATA[$P{Department}+ "\n" +
+"โทรศัพท์ " + $P{Tel} + "(" + $P{Name} + ")"+ "\n" +
+"ไปรษณีย์อิเล็กทรอนิกส์     " + $P{Email}]]></expression>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.spacingBefore" value="px"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

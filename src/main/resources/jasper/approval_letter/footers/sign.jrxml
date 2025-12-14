@@ -1,0 +1,17 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="sign" language="java" columnCount="1" pageWidth="480" pageHeight="842" columnWidth="480" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="2413a7dd-be0f-4bd2-aa48-850e99f3f352">
+	<query language="sql"><![CDATA[]]></query>
+	<background splitType="Stretch"/>
+	<detail>
+		<band height="112">
+			<element kind="textField" uuid="995c61a6-cb4f-4d9c-b50a-1ce21f81cabd" positionType="Float" x="130" y="0" width="261" height="25" fontName="TH SarabunPSK" fontSize="16.0" textAdjust="StretchHeight" removeLineWhenBlank="true" hTextAlign="Center">
+				<paragraph lineSpacing="Fixed" lineSpacingSize="15.0" spacingBefore="9"/>
+				<expression><![CDATA["ขอแสดงความนับถือ\n\n\n\n" +
+"(ศาสตราจารย์ธีรณี อจลากุล)\n" +
+"ผู้อำนวยการสถาบันข้อมูลขนาดใหญ่"]]></expression>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.spacingBefore" value="px"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>

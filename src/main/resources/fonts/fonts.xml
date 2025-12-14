@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+	<fontFamily name="TH SarabunPSK">
+		<normal><![CDATA[fonts/THSarabunPSK/THSarabun.ttf]]></normal>
+		<bold><![CDATA[fonts/THSarabunPSK/THSarabun Bold.ttf]]></bold>
+		<italic><![CDATA[fonts/THSarabunPSK/THSarabun Italic.ttf]]></italic>
+		<boldItalic><![CDATA[fonts/THSarabunPSK/THSarabun BoldItalic.ttf]]></boldItalic>
+		<pdfEncoding><![CDATA[Identity-H]]></pdfEncoding>
+		<pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+		<exportFonts />
+	</fontFamily>
+</fontFamilies>
